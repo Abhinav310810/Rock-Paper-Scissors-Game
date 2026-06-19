@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade Rock Paper Scissors</title>
+    <style>
+        /* Modern Dark Arcade Theme */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a24;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .game-container {
+            background: #252532;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            border: 2px solid #3a3a4a;
+        }
+        h1 { color: #ff007f; margin-top: 0; font-size: 28px; }
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: #1a1a24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 18px;
+            border: 1px solid #3a3a4a;
+        }
+        .score { font-weight: bold; color: #00ffcc; }
+        .choices-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .choice-btn {
+            background: #343446;
+            border: 2px solid #4e4e66;
+            color: white;
+            padding: 15px;
+            font-size: 36px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 90px;
+        }
+        .choice-btn:hover {
+            background: #ff007f;
+            border-color: #ff007f;
+            transform: scale(1.1);
+        }
+        .results-box {
+            background: #1a1a24;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 80px;
+            border: 1px dashed #4e4e66;
+        }
+        .matchup { font-size: 18px; color: #ccc; margin-bottom: 8px; }
+        .outcome { font-size: 22px; font-weight: bold; color: #ffcc00; }
+        .reset-btn {
+            background: none;
+            border: 1px solid #ff4466;
+            color: #ff4466;
+            padding: 8px 16px;
+            margin-top: 20px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .reset-btn:hover { background: #ff4466; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>✊✋✌️ Rock Paper Scissors</h1>
+        
+        <div class="score-board">
+            <div>Player: <span id="player-score" class="score">0</span></div>
+            <div>Computer: <span id="computer-score" class="score">0</span></div>
+        </div>
+
+        <p>Make your move selection:</p>
+        <div class="choices-grid">
+            <button class="choice-btn" onclick="playRound('rock')">✊</button>
+            <button class="choice-btn" onclick="playRound('paper')">✋</button>
+            <button class="choice-btn" onclick="playRound('scissors')">✌️</button>
+        </div>
+
+        <div class="results-box">
+            <div id="matchup-text" class="matchup">Choose a weapon to start the match!</div>
+            <div id="outcome-text" class="outcome"></div>
+        </div>
+
+        <button class="reset-btn" onclick="resetScores()">Reset Scores</button>
+    </div>
+
+    <script>
+        // --- GAME ENGINE STATE DATA ---
+        let playerScore = 0;
+        let computerScore = 0;
+        
+        // Emoji map lookup for clean display parsing
+        const emojiMap = {
+            'rock': '✊ Rock',
+            'paper': '✋ Paper',
+            'scissors': '✌️ Scissors'
+        };
+
+        // --- CORE MATCHMAKING LOGIC ENGINE ---
+        function playRound(playerChoice) {
+            // Array storage defining the boundaries of computer randomization options
+            const choices = ['rock', 'paper', 'scissors'];
+            
+            // Math.random() generates 0 to 0.99. Multiply by 3 and floor it to get random index integer 0, 1, or 2.
+            const randomIndex = Math.floor(Math.random() * 3);
+            const computerChoice = choices[randomIndex];
+
+            let result = "";
+
+            // Evaluate Win/Loss Conditions using Strict Branch Comparison Logic
+            if (playerChoice === computerChoice) {
+                result = "It's a Tie! 🤝";
+            } else if (
+                (playerChoice === 'rock' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'rock') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            ) {
+                result = "You Win! 🎉";
+                playerScore++;
+            } else {
+                result = "Computer Wins! 🤖";
+                computerScore++;
+            }
+
+            // --- DISPLAY RENDERING LAYER ---
+            document.getElementById("matchup-text").innerHTML = 
+                `You chose <strong>${emojiMap[playerChoice]}</strong> vs Computer's <strong>${emojiMap[computerChoice]}</strong>`;
+            
+            const outcomeElement = document.getElementById("outcome-text");
+            outcomeElement.innerText = result;
+
+            // Change outcome text colors dynamically depending on win state status
+            if(result.includes("Win")) outcomeElement.style.color = "#00ffcc";
+            else if(result.includes("Computer")) outcomeElement.style.color = "#ff4466";
+            else outcomeElement.style.color = "#ffcc00";
+
+            // Update scores on screen
+            document.getElementById("player-score").innerText = playerScore;
+            document.getElementById("computer-score").innerText = computerScore;
+        }
+
+        // --- RESET DATA UTILITY ---
+        function resetScores() {
+            playerScore = 0;
+            computerScore = 0;
+            document.getElementById("player-score").innerText = "0";
+            document.getElementById("computer-score").innerText = "0";
+            document.getElementById("matchup-text").innerText = "Choose a weapon to start the match!";
+            document.getElementById("outcome-text").innerText = "";
+        }
+    </script>
+</body>
+</html>
